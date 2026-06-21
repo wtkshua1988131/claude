@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>薪酬 AI 产品升维路线图与数据流结构（P1–P8）</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1d2130; --ink:#e6e9f0; --muted:#9aa3b2;
+    --line:#2a2f3d; --accent:#6ea8fe; --exec:#3ea776; --decide:#c77dff; --warn:#f6c177;
+    --danger:#ff6b6b; --chip:#222838;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:15px}
+  .wrap{max-width:1100px;margin:0 auto;padding:40px 24px 80px}
+  header.hero{background:linear-gradient(135deg,#1a2440,#241a3a);border:1px solid var(--line);
+    border-radius:16px;padding:32px 32px 28px;margin-bottom:28px}
+  header.hero h1{margin:0 0 10px;font-size:26px;letter-spacing:.3px}
+  header.hero p{margin:6px 0;color:var(--muted)}
+  .tag{display:inline-block;background:var(--chip);color:var(--accent);border:1px solid var(--line);
+    border-radius:999px;padding:3px 12px;font-size:12px;margin:8px 6px 0 0}
+  h2{margin:38px 0 14px;font-size:21px;border-left:4px solid var(--accent);padding-left:12px}
+  h3{margin:24px 0 10px;font-size:17px;color:#cdd6f4}
+  p,li{color:var(--ink)}
+  blockquote{margin:14px 0;padding:12px 18px;background:var(--panel2);border-left:4px solid var(--warn);
+    border-radius:0 10px 10px 0;color:#dfe4ef}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--panel);
+    border-radius:10px;overflow:hidden;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:#cdd6f4;font-weight:600}
+  tr:nth-child(even) td{background:#191d28}
+  code{background:#0c0e14;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:13px;color:#a6e3a1}
+  pre{background:#0c0e14;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-size:12.5px}
+  pre code{border:0;padding:0;background:none;color:#cdd6f4}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card.exec{border-top:3px solid var(--exec)}
+  .card.decide{border-top:3px solid var(--decide)}
+  .card h3{margin-top:0}
+  .pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:6px;margin-right:6px}
+  .pill.exec{background:rgba(62,167,118,.18);color:#7fdcaa;border:1px solid #2f6b4f}
+  .pill.decide{background:rgba(199,125,255,.16);color:#d9b3ff;border:1px solid #6b4f8f}
+  .pill.warn{background:rgba(246,193,119,.15);color:#f6c177;border:1px solid #7a6336}
+  .pill.danger{background:rgba(255,107,107,.15);color:#ff9b9b;border:1px solid #7a3a3a}
+  .mermaid{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0;text-align:center}
+  .phase{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:0 12px 12px 0;padding:16px 18px;margin:14px 0}
+  .phase.relay{border-left-color:var(--exec)}
+  .phase.transit{border-left-color:var(--danger)}
+  .phase.decide{border-left-color:var(--decide)}
+  .phase h3{margin:0 0 8px}
+  .axis{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+  .legend span b{color:var(--ink)}
+  hr.sep{border:0;border-top:1px dashed var(--line);margin:30px 0}
+  .footnote{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+  .star{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>薪酬 AI 产品升维路线图与数据流结构（P1–P8）</h1>
+  <p>以 <b>AlphaFold</b> 的方法论骨架为参照，把"年度激励（调薪 / 奖金 / 长期激励 LTI）"薪酬产品，从 4 周可上线的 MVP，按纪律平滑长成多杠杆、带公平审计与机制设计的总报酬决策平台。</p>
+  <p style="color:#cdd6f4"><b>核心命题：</b>复杂系统的 MVP 不是"做小一点"，而是把 N-1 维冻结成常量/规则，只留 1 维可学习；升维 = 按"价值 × 风险 × 依赖"的顺序，一次解冻一维。</p>
+  <div>
+    <span class="tag">数据流结构</span>
+    <span class="tag">执行层 P1–P3</span>
+    <span class="tag">决策层 P4–P8</span>
+    <span class="tag">AlphaFold 印证</span>
+  </div>
+</header>
+
+<h2>0 · 设计哲学：可迁移的骨架 vs 必须改革的根基</h2>
+<table>
+  <tr><th>类别</th><th>内容</th><th>处理</th></tr>
+  <tr><td><span class="pill exec">可迁移</span>AlphaFold 方法骨架</td>
+      <td>重构为映射、注入约束（归纳偏置）、多源信号、不确定性量化、迭代精修</td>
+      <td>直接搬进数据结构与算法流</td></tr>
+  <tr><td><span class="pill danger">必须改革</span>认识论根基</td>
+      <td>①无客观真值 ②系统被博弈（观察者效应）③多方冲突目标 ④公平/合规第一性 ⑤人不可出环</td>
+      <td>决定产品形态：从"高精度自动预测引擎" → "带机制设计与公平审计的、人在环路的多方权衡决策平台"</td></tr>
+</table>
+<blockquote>AlphaFold 的硬约束来自<b>物理/进化</b>，可证伪、可全自动；薪酬的硬约束来自<b>公平/合规/预算</b>，无真值、人不可出环——这是产品设计的根本分水岭。</blockquote>
+
+<h2>1 · 两层架构：执行层（P1–P3） vs 决策层（P4–P8）</h2>
+<div class="grid2">
+  <div class="card exec">
+    <h3><span class="pill exec">P1–P3</span>执行层</h3>
+    <ul>
+      <li>个体<b>独立</b>、规则<b>确定</b>、正向计算</li>
+      <li>真正难点：<b>数据建模 / 语义理解 / 可追溯</b></li>
+      <li>可解释性：<b>免费</b>（规则轨迹）</li>
+      <li>核心问题："数据对不对、映射准不准"</li>
+      <li>AI 角色：计算与语义对齐</li>
+      <li>AlphaFold 对应：表示/特征工程层（序列、MSA、PDB 标准化）</li>
+    </ul>
+  </div>
+  <div class="card decide">
+    <h3><span class="pill decide">P4–P8</span>决策层</h3>
+    <ul>
+      <li>个体<b>耦合</b>、目标<b>冲突</b>、权衡判断</li>
+      <li>真正难点：<b>权衡 / 机制 / 治理 / 可辩护</b></li>
+      <li>可解释性：<b>硬问题</b>（须为权衡辩护，法律强制）</li>
+      <li>核心问题："权衡是否可辩护、人是否认同"</li>
+      <li>AI 角色：决策支持（人不可出环）</li>
+      <li>AlphaFold 对应：推理/置信层（Evoformer、pLDDT、耦合求解）</li>
+    </ul>
+  </div>
+</div>
+<blockquote>分界线的本质不是"确定性 vs 非确定性"，而是 <b>"个体独立执行" vs "个体耦合 + 权衡判断"</b>。公平一旦从"事后报告"变成"分配期硬约束"（P4），个体之间就耦合了——独立性一破，即进入决策层。</blockquote>
+
+<h2>2 · 复杂度轴与冻结/解冻纪律</h2>
+<table>
+  <tr><th>轴</th><th>复杂度轴</th><th>MVP 冻结为</th><th>升维后</th><th>解冻阶段</th></tr>
+  <tr><td>A</td><td>激励杠杆</td><td>1 个：调薪</td><td>调薪 + 奖金 + LTI 联动</td><td><span class="pill exec">P3</span></td></tr>
+  <tr><td>B</td><td>目标函数</td><td>单目标：政策一致性</td><td>多方冲突权衡</td><td><span class="pill decide">P5</span></td></tr>
+  <tr><td>C</td><td>AI 自治度</td><td>纯建议，人定全部</td><td>有限自动</td><td><span class="pill decide">P8</span></td></tr>
+  <tr><td>D</td><td>机制 / 博弈</td><td>忽略（不建模行为）</td><td>抗 Goodhart 机制设计</td><td><span class="pill decide">P7</span></td></tr>
+  <tr><td>E</td><td>公平 / 合规</td><td>事后报告</td><td>分配期硬约束 + 审计回路</td><td><span class="pill decide">P4</span></td></tr>
+  <tr><td>F</td><td>人群范围</td><td>单一同质群体</td><td>全公司异质群体</td><td><span class="pill exec">P2</span></td></tr>
+  <tr><td>G</td><td>求解方式</td><td>判别式推荐</td><td>逆向 / 生成式设计</td><td><span class="pill decide">P6</span></td></tr>
+</table>
+<div class="card">
+  <h3>升维纪律：解冻下一维前必须过 3 个 Gate</h3>
+  <ol>
+    <li><b>当前维已稳</b>：经理采纳率、公平指标达标且不漂移。</li>
+    <li><b>数据已就位</b>：新维所需数据源质量达标——<b>没有数据不解冻</b>。</li>
+    <li><b>可解释与可回退</b>：新维输出能解释、能一键回退到上一维规则。</li>
+  </ol>
+</div>
+
+<h2>3 · 五层数据模型（贯穿全程）</h2>
+<table>
+  <tr><th>层</th><th>名称</th><th>内容</th><th>AlphaFold 类比</th></tr>
+  <tr><td>L1</td><td>实体层（Master Data）</td><td>Employee / Position(JobArchitecture) / CompensationSnapshot / Performance</td><td>PDB 结构数据库</td></tr>
+  <tr><td>L2</td><td>特征 / 信号层</td><td>MarketSurvey / InternalPeerGroup / HistoricalCycles / FlightRisk</td><td>MSA 多源共现信号</td></tr>
+  <tr><td>L3</td><td>约束 / 政策层</td><td>BudgetPool / PayBand / GuidelineMatrix / Eligibility / Vesting / FairnessRules</td><td>物理几何先验 (SE3 等变)</td></tr>
+  <tr><td>L4</td><td>输出 / 分配层</td><td>Recommendation(merit/bonus/lti) / TTC / RetentionDelta</td><td>三维坐标（结构输出）</td></tr>
+  <tr><td>L5</td><td>置信 / 解释层</td><td>confidence_score / review_flag / explanation / FairnessReport</td><td>pLDDT / PAE 置信度</td></tr>
+</table>
+<pre><code>Employee(employee_id PK, position_id FK, hire_date, time_in_role,
+         time_in_grade, manager_id, org_unit_id, perf_rating, base_salary)
+Position(position_id PK, job_family, sub_family, job_level, grade,
+         location_market_id, criticality)
+CompensationSnapshot(employee_id, cycle_id, base_salary, compa_ratio,
+         bonus_target_pct, lti_outstanding, total_target_comp)
+Performance(employee_id, cycle_id, perf_rating, perf_history[3y],
+         potential_rating, calibration_status)</code></pre>
+<blockquote><code>protected_attributes</code>（性别/族裔）<b>仅用于公平性审计，绝不作为模型输入</b>。</blockquote>
+
+<h2>4 · 总体数据流（执行层 → 决策层）</h2>
+<div class="legend">
+  <span><b style="color:#7fdcaa">绿</b> 执行层 P1-P3</span>
+  <span><b style="color:#d9b3ff">紫</b> 决策层 P4-P8</span>
+  <span><b style="color:#ff9b9b">红</b> 相变 / 人在环路</span>
+</div>
+<div class="mermaid">
+flowchart TD
+    subgraph EXEC["执行层 P1-P3 · 个体独立 · 规则确定 · 可追溯"]
+        L1["L1 实体层<br/>组织 / 职位架构 / 薪酬快照 / 绩效"] --> SEM["语义理解<br/>岗位匹配 · 市场对标 · 职级映射"]
+        SEM --> L2["L2 信号层<br/>市场调研 · 同行组 · 历史 · 离职风险"]
+        L2 --> RULE["规则引擎<br/>GuidelineMatrix + PayBand 裁剪"]
+        L3C["L3 约束(常量)<br/>BudgetPool 刚性 · 三池独立"] --> RULE
+        RULE --> ALLOC["L4 个体分配<br/>调薪 / 奖金 / LTI 各自独立计算"]
+        ALLOC --> CONF["L5 置信 + 解释<br/>规则轨迹(免费可解释)"]
+    end
+    CONF --> GATE{"升维 Gate<br/>稳定? 数据? 可回退?"}
+    subgraph DECIDE["决策层 P4-P8 · 个体耦合 · 目标冲突 · 须辩护"]
+        GATE --> FAIR["P4 公平硬约束<br/>个体耦合 · 审计回路 · 申诉"]
+        FAIR --> TRADE["P5 多目标权衡<br/>预算/权重变量 · Pareto 前沿"]
+        TRADE --> GEN["P6 逆向设计<br/>给定目标反推方案集"]
+        GEN --> MECH["P7 机制设计<br/>反事实仿真 · 抗 Goodhart"]
+        MECH --> AUTO["P8 有限自治<br/>高置信低风险段自动 · 人审异常"]
+    end
+    AUTO --> HUMAN["人在环路 (全程不可出环)<br/>经理覆盖 → 回灌为偏好信号"]
+    HUMAN -.->|下一 cycle| L1
+    classDef exec fill:#15281f,stroke:#2f6b4f,color:#cdeedd;
+    classDef decide fill:#241a33,stroke:#6b4f8f,color:#e8d9ff;
+    classDef gate fill:#2a1f1f,stroke:#7a3a3a,color:#ffd9d9;
+    class L1,SEM,L2,RULE,L3C,ALLOC,CONF exec;
+    class FAIR,TRADE,GEN,MECH,AUTO decide;
+    class GATE,HUMAN gate;
+</div>
+
+<h2>5 · P1–P8 逐阶段数据流拆解</h2>
+
+<div class="phase relay">
+  <h3>P1 — 底座 / 基线 <span class="pill exec">解冻：无 · 底座 immovable</span></h3>
+  <div class="axis">数据流：L1 实体层 → 语义理解(岗位匹配) → GuidelineMatrix + PayBand → merit% / 新基薪 → 规则轨迹解释</div>
+  <p>单一职族/组织的调薪规则引擎 + 置信 + 公平报告。重点：<b>数据建模、语义理解、可回归可追溯</b>，<b>还不需要 ML</b>。依赖 job architecture 就绪（= 没有 PDB 连训练都开不了机）。<span class="star">AlphaFold 印证：AF2 先只做单链单体。</span></p>
+</div>
+
+<div class="phase relay">
+  <h3>P2 — 泛化 / 信号增强 <span class="pill exec">解冻轴 F：人群</span></h3>
+  <div class="axis">数据流：P1 + L2 信号层（市场调研、同行组派生统计）</div>
+  <p>扩到多职族 / 多市场。<b>硬依赖提示</b>：市场定价类决策（竞争分位、对标涨薪）<b>必须等 P2</b>。<span class="star">AlphaFold 印证：加深 MSA 检索。</span></p>
+</div>
+
+<div class="phase relay">
+  <h3>P3 — 多杠杆 <span class="pill exec">解冻轴 A：杠杆</span></h3>
+  <div class="axis">三池刚性常量 · 三杠杆独立计算 · 互不挪用</div>
+  <ul>
+    <li>调薪：<code>GuidelineMatrix[perf × compa_band]</code> → merit%（内部锚定）</li>
+    <li>奖金：<code>base × bonus_target_pct × indiv_mult(perf) × business_mult</code>（内部锚定）</li>
+    <li>LTI：<code>f(level, criticality, perf, retention)</code>，受 LTI 池（市场可选）</li>
+  </ul>
+  <p><b>关键纪律（防 P3 偷变 P5）</b>：预算池是<b>只读常量</b>；杠杆间不可抢钱；单目标"执行政策"。<b>石蕊试纸</b>：预算池是给定常量吗？是→P3。<span class="star">AlphaFold 印证：损失函数多项并存但权重固定。</span></p>
+</div>
+
+<blockquote><b>P2 ↔ P3 可换序</b>（正交轴，价值排序而非硬依赖）：按"痛点 × 数据就绪度"决定。内部分配不一致 → 先 P3；外部竞争力不足 → 先 P2。</blockquote>
+
+<div class="phase transit">
+  <h3>P4 — 公平硬化 <span class="pill danger">解冻轴 E：合规 ★ 执行层→决策层 相变点</span></h3>
+  <div class="axis">公平：事后报告 → 分配期硬约束 + 审计回路 + 个体申诉</div>
+  <p><b>关键变化：个体从此耦合</b>——A 的分配受 B 约束，不能再独立计算。分配阶段注入 <code>FairnessRules</code>（差距检验、反事实公平）作为硬约束并回灌。为何提前到 P4：合规底线与护城河，不能等。可解释性从"免费轨迹"升级为"须为约束取舍辩护"。</p>
+</div>
+
+<div class="phase decide">
+  <h3>P5 — 多目标权衡 <span class="pill decide">解冻轴 B：目标函数</span></h3>
+  <p>单目标 → 多方冲突目标显式化：预算 vs 留任 vs 公平 vs 激励。</p>
+  <table>
+    <tr><th></th><th>P3 多杠杆</th><th>P5 多目标权衡</th></tr>
+    <tr><td>权衡对象</td><td>杠杆之间</td><td>目标之间</td></tr>
+    <tr><td>谁定权衡</td><td>上游固定规则/池（常量）</td><td>人实时设权重（变量）</td></tr>
+    <tr><td>预算池</td><td>给定·分立·不可挪</td><td>可流动·跨杠杆跨人重分配</td></tr>
+    <tr><td>计算</td><td>规则套用（确定）</td><td>约束优化 / Pareto 前沿</td></tr>
+    <tr><td>交付</td><td>一个合规方案</td><td>方案集 + 权衡曲线</td></tr>
+    <tr><td>视角</td><td>自下而上·个体</td><td>自上而下·全局</td></tr>
+  </table>
+  <p><b>重要校准</b>：P5 <b>不是"全局最优"</b>（无真值 + 目标冲突 → 无唯一最优），而是 <b>"人设定权重下的 Pareto 最优 / 可辩护方案"</b>。"定预算总额"属上游财务/治理决策，P5 通过 what-if 仿真为其提供依据，真正"反推总额"偏 P6。<span class="star">AlphaFold 印证：AF 不把损失权重交给用户（有真值）；薪酬必须交出去（无真值）。</span></p>
+</div>
+
+<div class="phase decide">
+  <h3>P6 — 逆向设计 / 生成式 <span class="pill decide">解冻轴 G：求解方式</span></h3>
+  <p>判别 → 逆向：给定预算/留任/公平目标，反推最优分配方案集。数据流：目标约束 + 预算包络 → 生成式求解 → 候选方案集 + 权衡画像。<span class="star">AlphaFold 印证：AF2 判别 → AF3 / Baker de novo 生成式设计。</span></p>
+</div>
+
+<div class="phase decide">
+  <h3>P7 — 机制设计 <span class="pill decide">解冻轴 D：博弈</span></h3>
+  <p>加反事实仿真 + 抗 Goodhart——系统是参与者，员工会博弈规则。上线规则前模拟群体策略性反应（攀比传导、离职博弈）。为何最后才做：行为建模错了会<b>系统性误导</b>，需历史行为数据沉淀。</p>
+</div>
+
+<div class="phase decide">
+  <h3>P8 — 有限自治 <span class="pill decide">解冻轴 C：自治</span></h3>
+  <p>高置信 + 低风险段有限自动，人审异常。<b>底线：薪酬人不可出环</b>——再高置信也不全放手，AI 永远是决策支持。<b>覆盖即数据</b>：经理覆盖要便捷、记录理由、回灌为偏好信号。</p>
+</div>
+
+<h2>6 · AlphaFold 思路全景印证</h2>
+<table>
+  <tr><th>AlphaFold 方法</th><th>本产品对应</th><th>阶段/层</th></tr>
+  <tr><td>序列→结构 端到端映射</td><td>(岗位+人)→三杠杆分配</td><td>业务建模</td></tr>
+  <tr><td>MSA 进化多源信号</td><td>市场调研 + 同行组 + 历史</td><td>L2 / P2</td></tr>
+  <tr><td>SE(3) 等变 / 几何约束</td><td>内部公平置换不变 + 薪酬带边界</td><td>L3 / P4</td></tr>
+  <tr><td>物理可行性约束</td><td>单调性、预算守恒</td><td>L3</td></tr>
+  <tr><td>Evoformer 表示交换</td><td>个人↔同行配对表示融合</td><td>算法</td></tr>
+  <tr><td>Recycling 迭代精修</td><td>约束违规→重分配循环</td><td>算法 / P4-P5</td></tr>
+  <tr><td>pLDDT 置信度</td><td>confidence + 转人工</td><td>L5</td></tr>
+  <tr><td>PDB 数据库</td><td>标准化职位架构 + 薪酬数据仓</td><td>L1 / P1</td></tr>
+  <tr><td>CASP 客观盲测</td><td>以市场调研为金标准回测</td><td>数据治理</td></tr>
+  <tr><td>AF2→AF3 扩维</td><td>P3/P6 多杠杆/生成式（数据就绪才解冻）</td><td>升维纪律</td></tr>
+  <tr><td>Baker de novo 设计</td><td>逆向设计反推方案</td><td>P6</td></tr>
+  <tr><td>损失多项·权重固定</td><td>P3 多杠杆固定权重</td><td>P3</td></tr>
+  <tr><td>开源 / 可解释</td><td>explanation + 合规审计</td><td>L5 / P4</td></tr>
+</table>
+
+<h2>7 · 一页速记</h2>
+<div class="card">
+  <ul>
+    <li><b>降维 = 冻结</b>：把 7 维冻成 1 维，MVP 只做"单职族调薪规则引擎 + 置信 + 公平报告"。</li>
+    <li><b>升维 = 有纪律地解冻</b>：F→A→E→B→G→D→C（即 P2→P3→P4→P5→P6→P7→P8），每步过 3 个 Gate。</li>
+    <li><b>P1 底座 immovable</b>；<b>P2↔P3 可换序</b>；<b>P4 是执行层→决策层的相变点</b>。</li>
+    <li><b>P1–P3</b>：战场是数据与语义（执行、独立、确定、免费可解释）。</li>
+    <li><b>P4–P8</b>：战场是权衡与判断（决策、耦合、冲突、可解释性成硬约束）。</li>
+    <li><b>五大不可迁移根基</b>：无真值、被博弈、目标冲突、合规第一、人不可出环。</li>
+  </ul>
+</div>
+
+<p class="footnote">本文档由"AlphaFold 方法论 → 薪酬 AI 产品"系列讨论沉淀而成。配套 Markdown：<code>compensation-ai-dataflow.md</code>。</p>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true, theme:'dark',
+    themeVariables:{fontSize:'13px', fontFamily:'-apple-system,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif'}});
+</script>
+</body>
+</html>
